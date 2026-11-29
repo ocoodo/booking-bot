@@ -24,3 +24,7 @@ class Time(CallbackData, prefix='time', sep='|'):
     @property
     def value(self) -> datetime:
         return datetime.fromisoformat(self.iso)
+
+
+class AdminDay(Day, prefix='adm_day', sep='|'):
+    pass

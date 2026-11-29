@@ -11,43 +11,42 @@ MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май"
 WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
 
-
 def main_menu_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="📅 Записаться", callback_data="book")],
-        [InlineKeyboardButton(text="❌ Отменить запись", callback_data="cancel_book")]
+        [InlineKeyboardButton(text="📋 Мои записи", callback_data="my")]
     ])
 
 
-def week_row(week: list[date], month: int, start: date, end: date) -> list:
+def week_row(week: list[date], month: int, start: date, end: date, callback: type[Day]) -> list:
     row = []
     for day in week:
         if day.month == month and start <= day <= end:
-            row.append(InlineKeyboardButton(text=str(day.day), callback_data=Day.of(day).pack()))
+            row.append(InlineKeyboardButton(text=str(day.day), callback_data=callback.of(day).pack()))
             continue
-        row.append(InlineKeyboardButton(text=".", callback_data="noop"))
+        row.append(InlineKeyboardButton(text=".", callback_data='noop'))
     return row
 
 
-def month_rows(year: int, month: int, start: date, end: date) -> list:
+def month_rows(year: int, month: int, start: date, end: date, callback: type[Day]) -> list:
     rows = [
-        [InlineKeyboardButton(text=MONTHS[month - 1], callback_data="noop")],
-        [InlineKeyboardButton(text=w, callback_data="noop") for w in WEEKDAYS]
+        [InlineKeyboardButton(text=MONTHS[month - 1], callback_data='noop')],
+        [InlineKeyboardButton(text=w, callback_data='noop') for w in WEEKDAYS]
     ]
     for week in calendar.Calendar().monthdatescalendar(year, month):
         if week[-1] < start or week[0] > end:
             continue
-        rows.append(week_row(week, month, start, end))
+        rows.append(week_row(week, month, start, end, callback))
     return rows
 
 
-def calendar_keyboard(start: date) -> InlineKeyboardMarkup:
+def calendar_keyboard(start: date, callback: type[Day] = Day) -> InlineKeyboardMarkup:
     end = start + timedelta(days=settings.book_days)
     rows = []
     
     year, month = start.year, start.month
     while (year, month) <= (end.year, end.month):
-        rows += month_rows(year, month, start, end)
+        rows += month_rows(year, month, start, end, callback)
         year, month = year + (month == 12), (month % 12) + 1
 
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -60,3 +59,10 @@ def time_keyboard(day: date) -> InlineKeyboardMarkup:
         rows.append([InlineKeyboardButton(text=f"{i}:00", callback_data=Time.of(dt).pack())])
 
     return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def admin_menu_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="📅 Сегодня", callback_data='admin:today')],
+        [InlineKeyboardButton(text="🗓 Выбрать дату", callback_data='admin:pick')]
+    ])
