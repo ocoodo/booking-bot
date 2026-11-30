@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from db.queries import add_booking, get_bookings_by_client_id
 from keyboards import calendar_keyboard, time_keyboard
 from callbacks import Day, Time
-from utils import today
+from utils import today, is_bookable
 
 
 router = Router()
@@ -37,6 +37,8 @@ async def show_result(callback: CallbackQuery, callback_data: Time, session: Asy
         time = callback_data.value
     except ValueError:
         return await callback.message.edit_text("Неверный формат")
+    if not is_bookable(time):
+        return await callback.message.edit_text("Не подходящее время")
     await add_booking(session, callback.from_user, time)
     await callback.message.edit_text(
         f"✅Готово. \n{callback_data.value: %d/%m/%Y %H:%M}"

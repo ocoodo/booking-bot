@@ -12,3 +12,12 @@ def now() -> datetime:
 
 def today() -> date:
     return now().date()
+
+
+def is_bookable(dt: datetime) -> bool:
+    last_day = today() + timedelta(days=settings.book_days)
+    return (
+        dt > now()
+        and dt.date() <= last_day
+        and settings.work_start <= dt.hour < settings.work_end
+    )

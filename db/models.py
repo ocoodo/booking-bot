@@ -6,7 +6,7 @@ from db.base import Base
 
 class Client(Base):
     __tablename__ = 'clients'
-    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
     name: Mapped[str]
     bookings: Mapped[list['Booking']] = relationship(back_populates='client')
 

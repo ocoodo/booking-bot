@@ -4,6 +4,7 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from callbacks import Day, Time
 from datetime import date, time, datetime, timedelta
 from settings import settings
+from utils import is_bookable
 
 
 MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
@@ -56,7 +57,8 @@ def time_keyboard(day: date) -> InlineKeyboardMarkup:
     rows = []
     for i in range(settings.work_start, settings.work_end):
         dt = datetime.combine(day, time(i))
-        rows.append([InlineKeyboardButton(text=f"{i}:00", callback_data=Time.of(dt).pack())])
+        text = f"{i}:00" if is_bookable(dt) else "."
+        rows.append([InlineKeyboardButton(text=text, callback_data=Time.of(dt).pack())])
 
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
