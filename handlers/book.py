@@ -1,10 +1,10 @@
-from datetime import date
 from aiogram import Router, F
 from aiogram.types import CallbackQuery
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.queries import add_booking, get_bookings_by_client_id
 from keyboards import calendar_keyboard, time_keyboard
 from callbacks import Day, Time
+from utils import today
 
 
 router = Router()
@@ -15,23 +15,31 @@ async def show_calendar(callback: CallbackQuery):
     await callback.answer()
     await callback.message.edit_text(
         "Выберите дату:",
-        reply_markup=calendar_keyboard(date.today())
+        reply_markup=calendar_keyboard(today())
     )
 
 
 @router.callback_query(Day.filter())
 async def show_times(callback: CallbackQuery, callback_data: Day):
+    try:
+        day = callback_data.value
+    except ValueError:
+        return await callback.message.edit_text("Неверный формат")
     await callback.message.edit_text(
         "Выберите время:",
-        reply_markup=time_keyboard(callback_data.value)
+        reply_markup=time_keyboard(day)
     )
 
 
 @router.callback_query(Time.filter())
 async def show_result(callback: CallbackQuery, callback_data: Time, session: AsyncSession):
-    await add_booking(session, callback.from_user, callback_data.value)
+    try:
+        time = callback_data.value
+    except ValueError:
+        return await callback.message.edit_text("Неверный формат")
+    await add_booking(session, callback.from_user, time)
     await callback.message.edit_text(
-        f"Готово. \n{callback_data.value: %d/%m/%Y %H:%M}"
+        f"✅Готово. \n{callback_data.value: %d/%m/%Y %H:%M}"
     )
 
 

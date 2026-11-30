@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     db_url: str
     admin_id: int
 
+    timezone: str = "Europe/Moscow"
     work_start: int = 9
     work_end: int = 18
     book_days: int = 30
