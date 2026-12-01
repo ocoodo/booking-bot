@@ -1,7 +1,8 @@
 import html
 from datetime import datetime, date
 
-
+MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря"]
 MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
     "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
 WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
@@ -9,7 +10,7 @@ WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 
 
 def format_date(d: date) -> str:
-    return f"{d.day} {MONTHS[d.month - 1]}, {WEEKDAYS[d.weekday()]}"
+    return f"{d.day} {MONTHS_GEN[d.month - 1]}, {WEEKDAYS[d.weekday()]}"
 
 
 def format_dt(dt: datetime) -> str:
@@ -36,7 +37,7 @@ def booked(dt: datetime) -> str:
         "✅ <b>Вы записаны!</b>\n\n"
         f"📅 {format_date(dt)}\n"
         f"🕒 {dt:%H:%M}\n\n"
-        "Ждем вас💈"
+        "Ждем 💈"
     )
     
 
@@ -59,5 +60,9 @@ def admin_day(day: date, bookings) -> str:
     head = f"📅 <b>{format_date(day)}</b>\n"
     if not bookings:
         return head + "\nЗаписей нет, день свободен 🎉"
-    lines = '\n'.join(f"🕒 {format_dt(b.starts_at)} - {html.escape(b.client.name)}" for b in bookings)
+    lines = '\n'.join(f"🕒 {b.starts_at:%H:%M} - {html.escape(b.client.name)}" for b in bookings)
     return f"{head}Записей: {len(bookings)}\n\n{lines}"
+
+
+ERR_BAD_DATA = "⚠️ Что-то пошло не так. Попробуйте ещё раз."
+ERR_UNAVAILABLE = "😔 Это время недоступно. Выберите другое."

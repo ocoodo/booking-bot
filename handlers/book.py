@@ -25,7 +25,7 @@ async def show_times(callback: CallbackQuery, callback_data: Day):
     try:
         day = callback_data.value
     except ValueError:
-        return await callback.message.edit_text("Неверный формат")
+        return await callback.message.edit_text(texts.ERR_BAD_DATA)
     await callback.message.edit_text(
         texts.choose_time(day),
         reply_markup=time_keyboard(day)
@@ -37,16 +37,16 @@ async def show_result(callback: CallbackQuery, callback_data: Time, session: Asy
     try:
         starts_at = callback_data.value
     except ValueError:
-        return await callback.message.edit_text("Неверный формат")
+        return await callback.message.edit_text(texts.ERR_BAD_DATA)
     if not is_bookable(starts_at):
-        return await callback.message.edit_text("Не подходящее время")
+        return await callback.message.edit_text(texts.ERR_UNAVAILABLE)
     await add_booking(session, callback.from_user, starts_at)
-    await callback.message.edit_text(texts. booked(starts_at))
+    await callback.message.edit_text(texts.booked(starts_at))
 
 
 @router.callback_query(F.data == 'my')
 async def show_my_bookings(callback: CallbackQuery, session: AsyncSession):
     bookings = await get_bookings_by_client_id(session, callback.from_user.id)
     if not bookings:
-        await callback.message.edit_text(texts.MY_EMPTY)
+        return await callback.message.edit_text(texts.MY_EMPTY)
     await callback.message.edit_text(texts.my_list(bookings))

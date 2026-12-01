@@ -1,7 +1,6 @@
 aiogram
 pydantic-settings
 tzdata
-
 sqlalchemy[asyncio]
 aiosqlite
 alembic

@@ -52,9 +52,9 @@ def time_keyboard(day: date) -> InlineKeyboardMarkup:
     rows = []
     for i in range(settings.work_start, settings.work_end):
         dt = datetime.combine(day, time(i))
-        text = f"{i}:00" if is_bookable(dt) else "."
-        rows.append([InlineKeyboardButton(text=text, callback_data=Time.of(dt).pack())])
-
+        if not is_bookable(dt):
+            continue
+        rows.append([InlineKeyboardButton(text=f"{i}:00", callback_data=Time.of(dt).pack())])
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 

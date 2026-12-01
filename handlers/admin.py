@@ -1,4 +1,3 @@
-import html
 import texts
 from aiogram import Router, F
 from aiogram.filters import Command
@@ -41,7 +40,7 @@ async def show_picked_day(callback: CallbackQuery, callback_data: AdminDay, sess
     try:
         day = callback_data.value
     except ValueError:
-        return await callback.message.edit_text("Неверный формат")
+        return await callback.message.edit_text(texts.ERR_BAD_DATA)
     await _show_day(callback, session, day)
 
 
