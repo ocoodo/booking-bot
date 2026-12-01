@@ -1,4 +1,5 @@
 import html
+import texts
 from aiogram import Router, F
 from aiogram.filters import Command
 from aiogram.types import Message, CallbackQuery
@@ -18,7 +19,7 @@ router.callback_query.filter(F.from_user.id == settings.admin_id)
 @router.message(Command('admin'))
 async def admin_menu(message: Message):
     await message.answer(
-        "Админ-панель",
+        texts.ADMIN_MENU,
         reply_markup=admin_menu_keyboard()
     )
 
@@ -31,7 +32,7 @@ async def show_quick_day(callback: CallbackQuery, session: AsyncSession):
 @router.callback_query(F.data == 'admin:pick')
 async def show_calendar(callback: CallbackQuery):
     await callback.message.edit_text(
-        "Выберите дату:",
+        texts.CHOOSE_DATE,
         reply_markup=calendar_keyboard(today(), AdminDay)
     )
 
@@ -46,7 +47,4 @@ async def show_picked_day(callback: CallbackQuery, callback_data: AdminDay, sess
 
 async def _show_day(callback, session, day):
     bookings = await get_bookings_by_day(session, day)
-    text = f"{day:%d/%m/%Y}: записей {len(bookings)}\n" + ''.join(
-       f"\n{b.starts_at: %H:%M} {html.escape(b.client.name)}" for b in bookings
-    )
-    await callback.message.edit_text(text)
+    await callback.message.edit_text(texts.admin_day(day, bookings))

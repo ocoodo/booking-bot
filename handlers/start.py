@@ -1,4 +1,4 @@
-import html
+import texts
 from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import CommandStart
@@ -10,12 +10,8 @@ router = Router()
 
 @router.message(CommandStart())
 async def start(message: Message):
-    name = html.escape(message.from_user.full_name)
     await message.answer(
-        (
-            f"<b>👋 Привет, {name}.</b>\n\n"
-            "Я бот для записи на услуги"
-        ),
+        texts.start(message.from_user.full_name),
         reply_markup=main_menu_keyboard()
     )
 

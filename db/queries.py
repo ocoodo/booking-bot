@@ -25,6 +25,7 @@ async def get_bookings_by_day(session, day: date) -> list[Booking]:
 async def get_bookings_by_client_id(session, client_id: int) -> list[Booking]:
     response = await session.execute(
         select(Booking)
+        .options(joinedload(Booking.client))
         .where(Booking.client_id == client_id)
     )
     return list(response.scalars().all())

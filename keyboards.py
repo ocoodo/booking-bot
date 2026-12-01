@@ -1,15 +1,10 @@
+import texts
 import calendar
-
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from callbacks import Day, Time
 from datetime import date, time, datetime, timedelta
 from settings import settings
 from utils import is_bookable
-
-
-MONTHS = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-     "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"]
-WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
 
 
 def main_menu_keyboard() -> InlineKeyboardMarkup:
@@ -31,8 +26,8 @@ def week_row(week: list[date], month: int, start: date, end: date, callback: typ
 
 def month_rows(year: int, month: int, start: date, end: date, callback: type[Day]) -> list:
     rows = [
-        [InlineKeyboardButton(text=MONTHS[month - 1], callback_data='noop')],
-        [InlineKeyboardButton(text=w, callback_data='noop') for w in WEEKDAYS]
+        [InlineKeyboardButton(text=texts.MONTHS[month - 1], callback_data='noop')],
+        [InlineKeyboardButton(text=w, callback_data='noop') for w in texts.WEEKDAYS]
     ]
     for week in calendar.Calendar().monthdatescalendar(year, month):
         if week[-1] < start or week[0] > end:
