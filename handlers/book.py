@@ -1,7 +1,7 @@
 import texts
 from aiogram import Router, F
 from aiogram.types import CallbackQuery
-from aiogram.exceptions import TelegramForbiddenError
+from aiogram.exceptions import TelegramAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.queries import add_booking, get_bookings_by_client_id, get_taken_times, delete_booking
 from keyboards import calendar_keyboard, time_keyboard, my_bookings_keyboard, confirm_cancel_keyboard
@@ -16,7 +16,7 @@ router = Router()
 async def notify_admin(callback, text: str):
     try:
         await callback.bot.send_message(settings.admin_id, text)
-    except TelegramForbiddenError:
+    except TelegramAPIError:
         pass
 
 
@@ -47,7 +47,7 @@ async def show_result(callback: CallbackQuery, callback_data: Time, session: Asy
     try:
         starts_at = callback_data.value
     except ValueError:
-        return await calclback.message.edit_text(texts.ERR_BAD_DATA)
+        return await callback.message.edit_text(texts.ERR_BAD_DATA)
     if not is_bookable(starts_at):
         return await callback.message.edit_text(texts.ERR_UNAVAILABLE)
     if not await add_booking(session, callback.from_user, starts_at):
