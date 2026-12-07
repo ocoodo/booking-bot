@@ -64,5 +64,14 @@ def admin_day(day: date, bookings) -> str:
     return f"{head}Записей: {len(bookings)}\n\n{lines}"
 
 
+def admin_new_booking(name: str, user_id: int, dt: datetime) -> str:
+    return (
+        "🔔 <b>Новая запись!</b>\n\n"
+        f"👤 <a href=\"tg://user?id={user_id}\">{html.escape(name)}</a>\n"
+        f"📅 {format_date(dt.date())}\n"
+        f"🕒 {dt:%H:%M}"
+    )
+
+
 ERR_BAD_DATA = "⚠️ Что-то пошло не так. Попробуйте ещё раз."
 ERR_UNAVAILABLE = "😔 Это время недоступно. Выберите другое."
