@@ -48,11 +48,11 @@ def calendar_keyboard(start: date, callback: type[Day] = Day) -> InlineKeyboardM
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def time_keyboard(day: date) -> InlineKeyboardMarkup:
+def time_keyboard(day: date, taken: set[datetime]) -> InlineKeyboardMarkup:
     rows = []
     for i in range(settings.work_start, settings.work_end):
         dt = datetime.combine(day, time(i))
-        if not is_bookable(dt):
+        if not is_bookable(dt) or dt in taken:
             continue
         rows.append([InlineKeyboardButton(text=f"{i}:00", callback_data=Time.of(dt).pack())])
     return InlineKeyboardMarkup(inline_keyboard=rows)

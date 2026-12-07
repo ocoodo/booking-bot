@@ -15,5 +15,5 @@ class Booking(Base):
     __tablename__ = 'bookings'
     id: Mapped[int] = mapped_column(primary_key=True)
     client_id: Mapped[int] = mapped_column(ForeignKey('clients.id'))
-    starts_at: Mapped[datetime]
+    starts_at: Mapped[datetime] = mapped_column(unique=True)
     client: Mapped[Client] = relationship(back_populates='bookings')
