@@ -42,3 +42,12 @@ async def get_bookings_by_client_id(session, client_id: int) -> list[Booking]:
 async def get_taken_times(session, day: date) -> set:
     bookings = await get_bookings_by_day(session, day)
     return set(b.starts_at for b in bookings)
+
+
+async def delete_booking(session, booking_id: int, client_id: int) -> Booking | None:
+    booking = await session.get(Booking, booking_id)
+    if not booking or booking.client_id != client_id:
+        return None
+    await session.delete(booking)
+    await session.commit()
+    return booking

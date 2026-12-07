@@ -28,3 +28,8 @@ class Time(CallbackData, prefix='time', sep='|'):
 
 class AdminDay(Day, prefix='adm_day', sep='|'):
     pass
+
+
+class Cancel(CallbackData, prefix='cancel', sep='|'):
+    booking_id: int
+    confirmed: bool = False

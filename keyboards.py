@@ -1,7 +1,7 @@
 import texts
 import calendar
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
-from callbacks import Day, Time
+from callbacks import Day, Time, Cancel
 from datetime import date, time, datetime, timedelta
 from settings import settings
 from utils import is_bookable
@@ -62,4 +62,20 @@ def admin_menu_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="📅 Сегодня", callback_data='admin:today')],
         [InlineKeyboardButton(text="🗓 Выбрать дату", callback_data='admin:pick')]
+    ])
+
+
+def my_bookings_keyboard(bookings) -> InlineKeyboardMarkup:
+    rows = []
+    for b in bookings:  
+        rows.append(
+            [InlineKeyboardButton(text=f"❌ {texts.format_dt(b.starts_at)}", callback_data=Cancel(booking_id=b.id).pack())]
+        )
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+def confirm_cancel_keyboard(booking_id: int) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="Да, отменить", callback_data=Cancel(booking_id=booking_id, confirmed=True).pack())],
+        [InlineKeyboardButton(text="Нет", callback_data='my')]
     ])

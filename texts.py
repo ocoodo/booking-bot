@@ -48,9 +48,7 @@ MY_EMPTY = (
 )
 
 
-def my_list(bookings) -> str:
-    lines = '\n'.join(f"🕒 {format_dt(b.starts_at)}" for b in bookings)
-    return f"📋 <b>Мои записи</b>\n\n{lines}"
+MY_LIST = "📋 <b>Мои записи</b>\n\nНажмите на запись, чтобы отменить."
 
 
 ADMIN_MENU = "🔧 <b>Админ-панель</b>\nЧто показать?"
@@ -67,6 +65,21 @@ def admin_day(day: date, bookings) -> str:
 def admin_new_booking(name: str, user_id: int, dt: datetime) -> str:
     return (
         "🔔 <b>Новая запись!</b>\n\n"
+        f"👤 <a href=\"tg://user?id={user_id}\">{html.escape(name)}</a>\n"
+        f"📅 {format_date(dt.date())}\n"
+        f"🕒 {dt:%H:%M}"
+    )
+
+CANCEL_ASK = "❓ <b>Отменить запись?</b>"
+
+
+def canceled(dt: datetime) -> str:
+    return f"🗑 <b>Запись отменена</b>\n\n📅 {format_dt(dt)}"
+
+
+def admin_canceled(name: str, user_id: int, dt: datetime) -> str:
+    return (
+        "🚫 <b>Запись отменена</b>\n\n"
         f"👤 <a href=\"tg://user?id={user_id}\">{html.escape(name)}</a>\n"
         f"📅 {format_date(dt.date())}\n"
         f"🕒 {dt:%H:%M}"
